@@ -282,14 +282,99 @@ const curveLine=document.getElementById('curveLine');
 const curveArea=document.getElementById('curveArea');
 const cityGroup=document.getElementById('cityGroup');
 const audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-let engineOsc=null, engineGain=null;
+let engineOsc=null, engineGain=null, carNoise=null, carNoiseGain=null;
 function getCtx(){ if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
-function playSound(type){if(audioCtx.state==='suspended')audioCtx.resume();const osc=audioCtx.createOscillator();const gain=audioCtx.createGain();osc.connect(gain);gain.connect(audioCtx.destination);const now=audioCtx.currentTime;if(type==='bet'){osc.type='sine';osc.frequency.setValueAtTime(520,now);osc.frequency.exponentialRampToValueAtTime(780,now+0.1);gain.gain.setValueAtTime(0.15,now);gain.gain.exponentialRampToValueAtTime(0.01,now+0.12);osc.start(now);osc.stop(now+0.12);}else if(type==='cashout'){osc.type='triangle';osc.frequency.setValueAtTime(587.33,now);osc.frequency.setValueAtTime(880,now+0.08);gain.gain.setValueAtTime(0.2,now);gain.gain.exponentialRampToValueAtTime(0.01,now+0.3);osc.start(now);osc.stop(now+0.3);}else if(type==='crash'){playBlast();}}
-function startEngine(){try{let c=getCtx();stopEngine();engineOsc=c.createOscillator();engineOsc.type='sawtooth';engineOsc.frequency.setValueAtTime(70,c.currentTime);let o2=c.createOscillator();o2.type='sawtooth';o2.frequency.setValueAtTime(75,c.currentTime);engineGain=c.createGain();engineGain.gain.setValueAtTime(0.0001,c.currentTime);engineGain.gain.exponentialRampToValueAtTime(0.10,c.currentTime+0.4);let f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=500;engineOsc.connect(f);o2.connect(f);f.connect(engineGain);engineGain.connect(c.destination);engineOsc.start();o2.start();engineOsc._o2=o2;}catch(e){}}
-function engineUp(p){if(!engineOsc)return;try{let c=getCtx(),t=c.currentTime;engineOsc.frequency.setTargetAtTime(70+p*180,t,0.1);if(engineOsc._o2)engineOsc._o2.frequency.setTargetAtTime(75+p*190,t,0.1);}catch(e){}}
-function stopEngine(){if(engineOsc){try{engineOsc.stop();if(engineOsc._o2)engineOsc._o2.stop();}catch(e){}engineOsc=null;}}
-function playBlast(){try{stopEngine();let c=getCtx();let t=c.currentTime;let wasMusic=musicOn&&musicStarted;[55,48,38].forEach((f,i)=>{let o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(f,t+i*0.02);o.frequency.exponentialRampToValueAtTime(26,t+0.9+i*0.02);g.gain.setValueAtTime(0.0001,t+i*0.02);g.gain.linearRampToValueAtTime(0.55-i*0.08,t+i*0.02+0.03);g.gain.exponentialRampToValueAtTime(0.001,t+1.1);o.connect(g);g.connect(c.destination);o.start(t+i*0.02);o.stop(t+1.2);});let len=c.sampleRate*1.4,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++){d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2);}let noise=c.createBufferSource();noise.buffer=buf;let nf=c.createBiquadFilter();nf.type='lowpass';nf.frequency.setValueAtTime(900,t);nf.frequency.exponentialRampToValueAtTime(90,t+1.3);let ng=c.createGain();ng.gain.setValueAtTime(0.65,t);ng.gain.exponentialRampToValueAtTime(0.001,t+1.4);noise.connect(nf);nf.connect(ng);ng.connect(c.destination);noise.start(t);for(let i=0;i<18;i++){let tt=t+0.05+Math.random()*0.7;let o2=c.createOscillator(),g2=c.createGain();o2.type='square';o2.frequency.setValueAtTime(1200+Math.random()*2500,tt);g2.gain.setValueAtTime(0.0001,tt);g2.gain.linearRampToValueAtTime(0.06,tt+0.005);g2.gain.exponentialRampToValueAtTime(0.001,tt+0.09);o2.connect(g2);g2.connect(c.destination);o2.start(tt);o2.stop(tt+0.12);}let o3=c.createOscillator(),g3=c.createGain();o3.type='sine';o3.frequency.setValueAtTime(70,t+0.15);o3.frequency.exponentialRampToValueAtTime(32,t+0.7);g3.gain.setValueAtTime(0.0001,t+0.15);g3.gain.linearRampToValueAtTime(0.35,t+0.18);g3.gain.exponentialRampToValueAtTime(0.001,t+0.8);o3.connect(g3);g3.connect(c.destination);o3.start(t+0.15);o3.stop(t+0.85);if(navigator.vibrate)navigator.vibrate([180,60,120]);setTimeout(()=>{if(wasMusic&&musicOn)playMusic();},1300);}catch(e){}}
-function playLaunch(){startEngine();}
+function playSound(type){if(audioCtx.state==='suspended')audioCtx.resume();const osc=audioCtx.createOscillator();const gain=audioCtx.createGain();osc.connect(gain);gain.connect(audioCtx.destination);const now=audioCtx.currentTime;if(type==='bet'){osc.type='sine';osc.frequency.setValueAtTime(520,now);osc.frequency.exponentialRampToValueAtTime(780,now+0.1);gain.gain.setValueAtTime(0.15,now);gain.gain.exponentialRampToValueAtTime(0.01,now+0.12);osc.start(now);osc.stop(now+0.12);}else if(type==='cashout'){osc.type='triangle';osc.frequency.setValueAtTime(587.33,now);osc.frequency.setValueAtTime(880,now+0.08);gain.gain.setValueAtTime(0.2,now);gain.gain.exponentialRampToValueAtTime(0.01,now+0.3);osc.start(now);osc.stop(now+0.3);}else if(type==='crash'){playCarLoss();}}
+// ===== SIRF CAR SOUND - NAYA - REAL CAR ENGINE =====
+function startEngine(){
+  try{
+    let c=getCtx(); stopEngine();
+    // 1. Engine - Low V8 Rumble - Sawtooth + Square mix
+    engineOsc=c.createOscillator(); engineOsc.type='sawtooth'; engineOsc.frequency.setValueAtTime(55,c.currentTime);
+    let o2=c.createOscillator(); o2.type='square'; o2.frequency.setValueAtTime(28,c.currentTime);
+    let o3=c.createOscillator(); o3.type='sawtooth'; o3.frequency.setValueAtTime(110,c.currentTime);
+    engineGain=c.createGain(); engineGain.gain.setValueAtTime(0.0001,c.currentTime); engineGain.gain.exponentialRampToValueAtTime(0.14,c.currentTime+0.35);
+    let f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=420; f.Q.value=2;
+    let g2=c.createGain(); g2.gain.value=0.5;
+    engineOsc.connect(f); o2.connect(g2); g2.connect(f); o3.connect(f); f.connect(engineGain); engineGain.connect(c.destination);
+    engineOsc.start(); o2.start(); o3.start(); engineOsc._o2=o2; engineOsc._o3=o3;
+    // 2. Road / Wind Noise - Car chalte waqt
+    let len=c.sampleRate*1; let buf=c.createBuffer(1,len,c.sampleRate); let d=buf.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+    carNoise=c.createBufferSource(); carNoise.buffer=buf; carNoise.loop=true;
+    let nf=c.createBiquadFilter(); nf.type='bandpass'; nf.frequency.value=800; nf.Q.value=0.6;
+    carNoiseGain=c.createGain(); carNoiseGain.gain.setValueAtTime(0.0001,c.currentTime); carNoiseGain.gain.exponentialRampToValueAtTime(0.05,c.currentTime+0.5);
+    carNoise.connect(nf); nf.connect(carNoiseGain); carNoiseGain.connect(c.destination); carNoise.start(); carNoise._filter=nf;
+    // 3. Start Rev - Vroom - 0.6 sec me RPM up-down
+    let t=c.currentTime;
+    engineOsc.frequency.setValueAtTime(55,t); engineOsc.frequency.exponentialRampToValueAtTime(220,t+0.35); engineOsc.frequency.exponentialRampToValueAtTime(90,t+0.7);
+    o2.frequency.setValueAtTime(28,t); o2.frequency.exponentialRampToValueAtTime(110,t+0.35); o2.frequency.exponentialRampToValueAtTime(45,t+0.7);
+    o3.frequency.setValueAtTime(110,t); o3.frequency.exponentialRampToValueAtTime(440,t+0.35); o3.frequency.exponentialRampToValueAtTime(180,t+0.7);
+  }catch(e){}
+}
+function engineUp(p){
+  if(!engineOsc) return;
+  try{
+    let c=getCtx(), t=c.currentTime;
+    // p 0 se 1 - RPM 90 se 320 tak - Car tez hoti jayegi
+    let rpm = 90 + p*230;
+    engineOsc.frequency.setTargetAtTime(rpm, t, 0.12);
+    if(engineOsc._o2) engineOsc._o2.frequency.setTargetAtTime(rpm/2, t, 0.12);
+    if(engineOsc._o3) engineOsc._o3.frequency.setTargetAtTime(rpm*2, t, 0.12);
+    if(engineGain) engineGain.gain.setTargetAtTime(0.12 + p*0.08, t, 0.15);
+    if(carNoiseGain) carNoiseGain.gain.setTargetAtTime(0.04 + p*0.10, t, 0.15);
+    if(carNoise && carNoise._filter) carNoise._filter.frequency.setTargetAtTime(700 + p*1400, t, 0.15);
+  }catch(e){}
+}
+function stopEngine(){
+  if(engineOsc){ try{ engineOsc.stop(); if(engineOsc._o2) engineOsc._o2.stop(); if(engineOsc._o3) engineOsc._o3.stop(); }catch(e){} engineOsc=null; }
+  if(carNoise){ try{ carNoise.stop(); }catch(e){} carNoise=null; carNoiseGain=null; }
+}
+// ===== SIRF CAR LOSS SOUND - NAYA - REAL CAR CRASH =====
+function playCarLoss(){
+  try{
+    stopEngine();
+    let c=getCtx(); let t=c.currentTime;
+    let wasMusic=musicOn&&musicStarted;
+    // 1. Tyre Screech - 0.6 sec - Car fisalti hai
+    [1400,1800,2200].forEach((f,i)=>{
+      let o=c.createOscillator(), g=c.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f*0.6, t+0.55);
+      g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.12-i*0.02, t+0.05); g.gain.exponentialRampToValueAtTime(0.001, t+0.6);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+0.65);
+    });
+    // 2. Metal Crunch - Bara Dhamaka - Low Thud
+    [70,52,38].forEach((f,i)=>{
+      let o=c.createOscillator(), g=c.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(f, t+0.5+i*0.03); o.frequency.exponentialRampToValueAtTime(24, t+1.1);
+      g.gain.setValueAtTime(0.0001, t+0.5); g.gain.linearRampToValueAtTime(0.6-i*0.08, t+0.53); g.gain.exponentialRampToValueAtTime(0.001, t+1.2);
+      o.connect(g); g.connect(c.destination); o.start(t+0.5); o.stop(t+1.25);
+    });
+    // 3. Metal + Glass Noise - Takkar ki awaz
+    let len=c.sampleRate*1.1, buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
+    for(let i=0;i<len;i++){ d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.8); }
+    let noise=c.createBufferSource(); noise.buffer=buf;
+    let nf=c.createBiquadFilter(); nf.type='bandpass'; nf.frequency.setValueAtTime(1800, t+0.5); nf.frequency.exponentialRampToValueAtTime(300, t+1.5);
+    let ng=c.createGain(); ng.gain.setValueAtTime(0.0001, t+0.5); ng.gain.linearRampToValueAtTime(0.55, t+0.53); ng.gain.exponentialRampToValueAtTime(0.001, t+1.5);
+    noise.connect(nf); nf.connect(ng); ng.connect(c.destination); noise.start(t+0.5);
+    // 4. Glass Tinkling - Choti choti kaanch ki awaz
+    for(let i=0;i<14;i++){
+      let tt=t+0.55+Math.random()*0.6;
+      let o2=c.createOscillator(), g2=c.createGain();
+      o2.type='sine'; o2.frequency.setValueAtTime(2500+Math.random()*3500, tt);
+      g2.gain.setValueAtTime(0.0001, tt); g2.gain.linearRampToValueAtTime(0.05, tt+0.005); g2.gain.exponentialRampToValueAtTime(0.001, tt+0.12);
+      o2.connect(g2); g2.connect(c.destination); o2.start(tt); o2.stop(tt+0.15);
+    }
+    // 5. Engine Band - Aakhri Ghurr - Phir khamoshi
+    let o3=c.createOscillator(), g3=c.createGain();
+    o3.type='sawtooth'; o3.frequency.setValueAtTime(120, t+0.5); o3.frequency.exponentialRampToValueAtTime(30, t+1.0);
+    g3.gain.setValueAtTime(0.18, t+0.5); g3.gain.exponentialRampToValueAtTime(0.001, t+1.05);
+    o3.connect(g3); g3.connect(c.destination); o3.start(t+0.5); o3.stop(t+1.1);
+    if(navigator.vibrate) navigator.vibrate([200,80,200,80,150]);
+    setTimeout(()=>{ if(wasMusic&&musicOn) playMusic(); },1400);
+  }catch(e){}
+}
+function playBlast(){ playCarLoss(); }
+function playLaunch(){ startEngine(); }
 function formatPKR(num){return `${CUR} ${Number(num).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}`;}
 function updateBalanceUI(){balanceDisplay.textContent=formatPKR(balance);}
 function showWinToast(profit){winToast.textContent=`Cashed Out! +${formatPKR(profit)}`;winToast.classList.add('show');setTimeout(()=>winToast.classList.remove('show'),3000);}
@@ -365,4 +450,4 @@ startWaitingPhase();
 requestAnimationFrame(gameLoop);
 </script>
 </body>
-        </html>
+  </html>
