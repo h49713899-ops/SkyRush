@@ -76,6 +76,10 @@
     #skyLoadFill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#facc15);transition:width .15s}
     #skyLoadPct{font-size:13px;font-weight:900;color:#facc15}
     .skyLoadMsg{font-size:12px;color:#94a3b8}
+    .skyContinueBtn{display:none;background:linear-gradient(90deg,#38bdf8,#facc15);border:none;color:#000;padding:16px 0;width:240px;border-radius:30px;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 0 25px rgba(56,189,248,.8);animation:btnPulse 1.2s infinite}
+    @keyframes btnPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+    .skyContinueBtn.show{display:block}
+    .skyContinueBtn:active{transform:scale(.97)}
   </style>
 </head>
 <body>
@@ -97,7 +101,9 @@
   <div class="skyLoadBar"><div id="skyLoadFill"></div></div>
   <div id="skyLoadPct">0%</div>
   <div class="skyLoadMsg" id="skyLoadMsg">Connecting...</div>
+  <button class="skyContinueBtn" id="skyContinueBtn" onclick="goContinue()">▶ CONTINUE</button>
 </div>
+<audio id="sndMusic" preload="auto" loop playsinline src="https://files.catbox.moe/xcydo0.mp3"></audio>
 <div class="game-wrapper">
   <div class="top-bar">
     <div class="logo">🗼 SKYRUSH <span style="font-size:.72rem;color:#94a3b8;font-weight:500">CRASH</span></div>
@@ -121,7 +127,7 @@
       <rect width="800" height="450" fill="url(#skyGrad)"/>
       <g stroke="#1e293b" stroke-width="1" opacity="0.5"><line x1="0" y1="90" x2="800" y2="90"/><line x1="0" y1="180" x2="800" y2="180"/><line x1="0" y1="270" x2="800" y2="270"/><line x1="0" y1="360" x2="800" y2="360"/><line x1="160" y1="0" x2="160" y2="450"/><line x1="320" y1="0" x2="320" y2="450"/><line x1="480" y1="0" x2="480" y2="450"/><line x1="640" y1="0" x2="640" y2="450"/></g>
       <g fill="#ffffff" opacity="0.7"><circle cx="90" cy="60" r="1.5"/><circle cx="210" cy="40" r="1"/><circle cx="340" cy="85" r="2"/><circle cx="480" cy="50" r="1.2"/><circle cx="620" cy="70" r="1.8"/><circle cx="730" cy="45" r="1.5"/><circle cx="150" cy="120" r="1"/><circle cx="550" cy="110" r="1.2"/></g>
-      <g id="cityGroup" opacity="0.45"><rect x="40" y="300" width="55" height="150" fill="#1e293b"/><rect x="110" y="250" width="70" height="200" fill="#0f172a"/><rect x="200" y="320" width="60" height="130" fill="#1e293b"/><rect x="280" y="230" width="80" height="220" fill="#0f172a"/><rect x="440" y="300" width="55" height="150" fill="#1e293b"/><rect x="510" y="250" width="70" height="200" fill="#0f172a"/><rect x="600" y="320" width="60" height="130" fill="#1e293b"/><rect x="680" y="230" width="80" height="220" fill="#0f172a"/><rect x="840" y="300" width="55" height="150" fill="#1e293b"/><rect x="910" y="250" width="70" height="200" fill="#0f172a"/><rect x="1000" y="320" width="60" height="130" fill="#1e293b"/><rect x="1080" y="230" width="80" height="220" fill="#0f172a"/></g>
+      <g id="cityGroup" opacity="0.45"><rect x="40" y="300" width="55" height="150" fill="#1e293b"/><rect x="110" y="250" width="70" height="200" fill="#0f172a"/><rect x="200" y="320" width="60" height="130" fill="#1e293b"/><rect x="280" y="230" width="80" height="220" fill="#0f172a"/><rect x="440" y="300" width="55" height="150" fill="#1e293b"/><rect x="510" y="250" width="70" height="200" fill="#0f172a"/><rect x="600" y="320" width="60" height="130" fill="#1e293b"/><rect x="680" y="230" width="80" height="220" fill="#0f172a"/><rect x="840" y="300" width="55" height="150" fill="#1e293b"/><rect x="910" y="250" width="70" height="200" fill="#1e293b"/><rect x="1000" y="320" width="60" height="130" fill="#1e293b"/><rect x="1080" y="230" width="80" height="220" fill="#0f172a"/></g>
       <path id="curveArea" d="" fill="url(#curveFillGrad)"/>
       <path id="curveLine" d="" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" filter="url(#neonGlow)"/>
       <g id="carContainer" transform="translate(180, 365) scale(0.42)">
@@ -146,17 +152,17 @@
   <div class="controls-panel">
     <div class="control-group">
       <div class="control-header"><span>BET AREA 1</span><span style="cursor:pointer;color:#38bdf8" onclick="document.getElementById('betInput0').value=Math.floor(balance)">MAX</span></div>
-      <div class="input-row"><span>PKR</span><input type="number" id="betInput0" value="100" min="10" step="10" /></div>
-      <div class="quick-bets"><button class="quick-btn" onclick="document.getElementById('betInput0').value=50">50</button><button class="quick-btn" onclick="document.getElementById('betInput0').value=100">100</button><button class="quick-btn" onclick="document.getElementById('betInput0').value=500">500</button><button class="quick-btn" onclick="document.getElementById('betInput0').value=Math.max(10,Math.floor((parseFloat(document.getElementById('betInput0').value)||50)/2))">1/2</button></div>
+      <div class="input-row"><span class="curTxt">PKR</span><input type="number" id="betInput0" value="20" min="16" step="10" /></div>
+      <div class="quick-bets" id="quick0"><button class="quick-btn" onclick="document.getElementById('betInput0').value=200">200</button><button class="quick-btn" onclick="document.getElementById('betInput0').value=400">400</button><button class="quick-btn" onclick="document.getElementById('betInput0').value=1000">1,000</button><button class="quick-btn" onclick="document.getElementById('betInput0').value=Math.max(16,Math.floor((parseFloat(document.getElementById('betInput0').value)||20)/2))">1/2</button></div>
       <label class="autoRow"><input type="checkbox" id="autoCheck0" /><span>AUTO</span><input type="number" id="autoInput0" value="2.00" min="1.10" step="0.10" /><span>x</span></label>
-      <button class="action-btn btn-bet" id="btn0" onclick="handleBet(0)">PLACE BET<small>PKR 100.00</small></button>
+      <button class="action-btn btn-bet" id="btn0" onclick="handleBet(0)">PLACE BET<small>PKR 20.00</small></button>
     </div>
     <div class="control-group">
       <div class="control-header"><span>BET AREA 2</span><span style="cursor:pointer;color:#38bdf8" onclick="document.getElementById('betInput1').value=Math.floor(balance)">MAX</span></div>
-      <div class="input-row"><span>PKR</span><input type="number" id="betInput1" value="100" min="10" step="10" /></div>
-      <div class="quick-bets"><button class="quick-btn" onclick="document.getElementById('betInput1').value=50">50</button><button class="quick-btn" onclick="document.getElementById('betInput1').value=100">100</button><button class="quick-btn" onclick="document.getElementById('betInput1').value=500">500</button><button class="quick-btn" onclick="document.getElementById('betInput1').value=Math.max(10,Math.floor((parseFloat(document.getElementById('betInput1').value)||50)/2))">1/2</button></div>
+      <div class="input-row"><span class="curTxt">PKR</span><input type="number" id="betInput1" value="20" min="16" step="10" /></div>
+      <div class="quick-bets" id="quick1"><button class="quick-btn" onclick="document.getElementById('betInput1').value=200">200</button><button class="quick-btn" onclick="document.getElementById('betInput1').value=400">400</button><button class="quick-btn" onclick="document.getElementById('betInput1').value=1000">1,000</button><button class="quick-btn" onclick="document.getElementById('betInput1').value=Math.max(16,Math.floor((parseFloat(document.getElementById('betInput1').value)||20)/2))">1/2</button></div>
       <label class="autoRow"><input type="checkbox" id="autoCheck1" /><span>AUTO</span><input type="number" id="autoInput1" value="2.00" min="1.10" step="0.10" /><span>x</span></label>
-      <button class="action-btn btn-bet" id="btn1" onclick="handleBet(1)">PLACE BET<small>PKR 100.00</small></button>
+      <button class="action-btn btn-bet" id="btn1" onclick="handleBet(1)">PLACE BET<small>PKR 20.00</small></button>
     </div>
   </div>
 </div>
@@ -166,9 +172,92 @@ let SUPABASE_KEY='sb_publishable_94gVYGFNdCynYBkBsi5qsg_uFl9bNSg';
 let GAME_SECRET='S999-GAME-786-SECRET';
 let UID=new URLSearchParams(location.search).get('uid')||new URLSearchParams(location.search).get('id')||localStorage.getItem('s999_uid')||'';
 if(UID){localStorage.setItem('s999_uid',UID);}
+// --- MULTI CURRENCY - BASE = PAKISTAN 16 PKR MIN / 30000 PKR MAX ---
+let CUR_TABLE = {
+  'PKR':{min:16,max:30000,maxWin:10000000,def:20,dec:2,step:10,quick:[200,400,1000,2000],qlabel:['200','400','1,000','2,000']},
+  'IDR':{min:1000,max:1800000,maxWin:600000000,def:10000,dec:0,step:1000,quick:[10000,50000,100000,500000],qlabel:['10K','50K','100K','500K']},
+  'MYR':{min:0.30,max:500,maxWin:160000,def:1,dec:2,step:0.10,quick:[5,10,50,100],qlabel:['5','10','50','100']},
+  'INR':{min:5,max:9400,maxWin:3100000,def:10,dec:2,step:1,quick:[50,100,500,1000],qlabel:['50','100','500','1K']},
+  'JPY':{min:10,max:16500,maxWin:5400000,def:20,dec:0,step:10,quick:[100,500,1000,5000],qlabel:['100','500','1K','5K']},
+  'CNY':{min:0.50,max:760,maxWin:250000,def:2,dec:2,step:0.10,quick:[5,10,50,100],qlabel:['5','10','50','100']},
+  'QAR':{min:0.20,max:390,maxWin:130000,def:1,dec:2,step:0.10,quick:[2,5,20,50],qlabel:['2','5','20','50']},
+  'EUR':{min:0.05,max:100,maxWin:32000,def:0.20,dec:2,step:0.05,quick:[1,2,5,10],qlabel:['1','2','5','10']},
+  'USDT':{min:0.05,max:107,maxWin:35000,def:0.20,dec:2,step:0.05,quick:[1,2,5,10],qlabel:['1','2','5','10']},
+  'USD':{min:0.05,max:107,maxWin:35000,def:0.20,dec:2,step:0.05,quick:[1,2,5,10],qlabel:['1','2','5','10']}
+};
+function detectCUR(){
+  let qs = new URLSearchParams(location.search);
+  let q = (qs.get('cur')||qs.get('currency')||qs.get('country')||qs.get('cc')||'').toUpperCase().trim();
+  if(q==='USDT'||q==='TETHER') return 'USDT';
+  if(q==='USD'||q==='USA'||q==='UNITED STATES'||q==='AMERICA') return 'USD';
+  if(q==='EUR'||q==='EURO'||q==='EUROPE'||q==='GERMANY'||q==='FRANCE'||q==='ITALY'||q==='SPAIN'||q==='NETHERLANDS') return 'EUR';
+  if(q==='PKR'||q==='PK'||q==='PAKISTAN'||q==='PAK') return 'PKR';
+  if(q==='IDR'||q==='ID'||q==='INDONESIA') return 'IDR';
+  if(q==='MYR'||q==='MY'||q==='MALAYSIA'||q==='RM') return 'MYR';
+  if(q==='INR'||q==='IN'||q==='INDIA') return 'INR';
+  if(q==='JPY'||q==='JP'||q==='JAPAN'||q==='YEN') return 'JPY';
+  if(q==='CNY'||q==='CN'||q==='CHINA'||q==='RMB'||q==='YUAN') return 'CNY';
+  if(q==='QAR'||q==='QA'||q==='QATAR') return 'QAR';
+  if(CUR_TABLE[q]) return q;
+  let u = (UID||'').toUpperCase();
+  if(u.includes('USDT')||u.includes('_USDT_')||u.includes('-USDT-')) return 'USDT';
+  if(u.includes('_USD_')||u.includes('-USD-')||u.includes('_US_')) return 'USD';
+  if(u.includes('_EUR_')||u.includes('-EUR-')||u.includes('_EU_')) return 'EUR';
+  if(u.includes('_PK_')||u.includes('-PK-')||u.includes('_PK-')||u.includes('-PK_')) return 'PKR';
+  if(u.includes('_ID_')||u.includes('-ID-')||u.includes('_ID-')||u.includes('-ID_')) return 'IDR';
+  if(u.includes('_MY_')||u.includes('-MY-')||u.includes('_MYR_')) return 'MYR';
+  if(u.includes('_IN_')||u.includes('-IN-')||u.includes('_INR_')) return 'INR';
+  if(u.includes('_JP_')||u.includes('-JP-')||u.includes('_JPY_')) return 'JPY';
+  if(u.includes('_CN_')||u.includes('-CN-')||u.includes('_CNY_')) return 'CNY';
+  if(u.includes('_QA_')||u.includes('-QA-')||u.includes('_QAR_')) return 'QAR';
+  if(u.startsWith('974')) return 'QAR';
+  if(u.startsWith('92')) return 'PKR';
+  if(u.startsWith('62')) return 'IDR';
+  if(u.startsWith('60')) return 'MYR';
+  if(u.startsWith('91')) return 'INR';
+  if(u.startsWith('81')) return 'JPY';
+  if(u.startsWith('86')) return 'CNY';
+  if(u.startsWith('33')||u.startsWith('34')||u.startsWith('39')||u.startsWith('49')||u.startsWith('31')||u.startsWith('32')) return 'EUR';
+  if(u.startsWith('PK')) return 'PKR';
+  if(u.startsWith('ID')) return 'IDR';
+  if(u.startsWith('MY')) return 'MYR';
+  if(u.startsWith('IN')) return 'INR';
+  if(u.startsWith('JP')) return 'JPY';
+  if(u.startsWith('CN')) return 'CNY';
+  if(u.startsWith('QA')) return 'QAR';
+  if(u.startsWith('US')) return 'USD';
+  if(u.startsWith('EU')) return 'EUR';
+  if(UID){ let s = localStorage.getItem('s999_cur_'+UID); if(CUR_TABLE[s]) return s; }
+  let old = localStorage.getItem('s999_cur'); if(CUR_TABLE[old]) return old;
+  return 'PKR';
+}
+let CUR = detectCUR();
+localStorage.setItem('s999_cur',CUR);
+if(UID) localStorage.setItem('s999_cur_'+UID,CUR);
+let LIMITS = CUR_TABLE[CUR] || CUR_TABLE['PKR'];
+function fmtNum(n,dec){ if(dec===undefined) dec=LIMITS.dec; return n.toLocaleString('en-US',{minimumFractionDigits:dec, maximumFractionDigits:dec}); }
+function applyCur(){
+  document.querySelectorAll('.curTxt').forEach(e=>e.innerText=CUR);
+  let q=LIMITS.quick, l=LIMITS.qlabel;
+  [0,1].forEach(i=>{
+    let qb=document.getElementById('quick'+i);
+    if(qb) qb.innerHTML='<button class="quick-btn" onclick="document.getElementById(\'betInput'+i+'\').value='+q[0]+'">'+l[0]+'</button><button class="quick-btn" onclick="document.getElementById(\'betInput'+i+'\').value='+q[1]+'">'+l[1]+'</button><button class="quick-btn" onclick="document.getElementById(\'betInput'+i+'\').value='+q[2]+'">'+l[2]+'</button><button class="quick-btn" onclick="document.getElementById(\'betInput'+i+'\').value=Math.max('+LIMITS.min+',Math.floor((parseFloat(document.getElementById(\'betInput'+i+'\').value)||'+LIMITS.def+')/2))">1/2</button>';
+    let inp=document.getElementById('betInput'+i); if(inp){ inp.value=LIMITS.def; inp.min=LIMITS.min; inp.max=LIMITS.max; inp.step=LIMITS.step; }
+    let btn=document.getElementById('btn'+i); if(btn) btn.innerHTML='PLACE BET<small>'+CUR+' '+LIMITS.def.toFixed(2)+'</small>';
+  });
+  let wt=document.getElementById('winToast'); if(wt) wt.textContent='Cashed Out! +'+CUR+' 0.00';
+}
 async function s999_getBalance(){if(!UID){balance=10000;updateBalanceUI();return;}try{let r=await fetch(SUPABASE_URL+'/rest/v1/rpc/game_get_balance',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_secret:GAME_SECRET,p_uid:UID})});let b=await r.json();if(typeof b==='number'&&b!==-999999){balance=b;updateBalanceUI();}}catch(e){}}
 async function s999_update(amount){if(!UID)return;try{await fetch(SUPABASE_URL+'/rest/v1/rpc/game_balance',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_secret:GAME_SECRET,p_uid:UID,p_amount:Math.round(amount)})});s999_getBalance();}catch(e){}}
-let skyP=0;let skyTimer=setInterval(()=>{skyP+=Math.floor(Math.random()*12)+6;if(skyP>=100){skyP=100;clearInterval(skyTimer);}document.getElementById('skyLoadFill').style.width=skyP+'%';document.getElementById('skyLoadPct').textContent=skyP+'%';document.getElementById('skyLoadMsg').textContent=skyP<40?'Connecting...':skyP<80?'Loading Sky...':'Almost Ready...';if(skyP>=100){setTimeout(()=>{document.getElementById('skyLoading').classList.add('hide');s999_getBalance();},400);}},180);
+// --- CONTINUE -> MUSIC ---
+let musicOn=true, musicStarted=false;
+function playMusic(){let m=document.getElementById('sndMusic');if(!m||!musicOn||!musicStarted)return;m.muted=false;m.volume=0.6;if(m.paused){m.play().catch(()=>{setTimeout(playMusic,500);});}}
+function stopMusic(){let m=document.getElementById('sndMusic');if(m)m.pause();}
+function goContinue(){musicStarted=true;document.getElementById('skyLoading').classList.add('hide');playMusic();getCtx();s999_getBalance();}
+setInterval(()=>{if(!musicStarted)return;let m=document.getElementById('sndMusic');if(m&&musicOn&&m.paused){m.muted=false;m.play().catch(()=>{});}},1000);
+document.addEventListener('click',()=>{if(musicStarted){playMusic();getCtx();}});
+document.addEventListener('touchstart',()=>{if(musicStarted){playMusic();getCtx();}});
+let skyP=0;let skyTimer=setInterval(()=>{skyP+=Math.floor(Math.random()*12)+6;if(skyP>=100){skyP=100;clearInterval(skyTimer);}document.getElementById('skyLoadFill').style.width=skyP+'%';document.getElementById('skyLoadPct').textContent=skyP+'%';document.getElementById('skyLoadMsg').textContent=skyP<40?'Connecting...':skyP<80?'Loading Sky...':'Almost Ready...';if(skyP>=100){document.getElementById('skyLoadMsg').textContent='Ready - CONTINUE dabao, Music chalegi';document.getElementById('skyContinueBtn').classList.add('show');}},180);
 let balance=10000;
 let gameState='WAITING';
 let currentMultiplier=1.00;
@@ -193,18 +282,25 @@ const curveLine=document.getElementById('curveLine');
 const curveArea=document.getElementById('curveArea');
 const cityGroup=document.getElementById('cityGroup');
 const audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-function playSound(type){if(audioCtx.state==='suspended')audioCtx.resume();const osc=audioCtx.createOscillator();const gain=audioCtx.createGain();osc.connect(gain);gain.connect(audioCtx.destination);const now=audioCtx.currentTime;if(type==='bet'){osc.type='sine';osc.frequency.setValueAtTime(520,now);osc.frequency.exponentialRampToValueAtTime(780,now+0.1);gain.gain.setValueAtTime(0.15,now);gain.gain.exponentialRampToValueAtTime(0.01,now+0.12);osc.start(now);osc.stop(now+0.12);}else if(type==='cashout'){osc.type='triangle';osc.frequency.setValueAtTime(587.33,now);osc.frequency.setValueAtTime(880,now+0.08);gain.gain.setValueAtTime(0.2,now);gain.gain.exponentialRampToValueAtTime(0.01,now+0.3);osc.start(now);osc.stop(now+0.3);}else if(type==='crash'){osc.type='sine';osc.frequency.setValueAtTime(320,now);osc.frequency.exponentialRampToValueAtTime(1100,now+0.25);gain.gain.setValueAtTime(0.18,now);gain.gain.exponentialRampToValueAtTime(0.01,now+0.28);osc.start(now);osc.stop(now+0.28);}}
-function formatPKR(num){return `PKR ${Number(num).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}`;}
+let engineOsc=null, engineGain=null;
+function getCtx(){ if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
+function playSound(type){if(audioCtx.state==='suspended')audioCtx.resume();const osc=audioCtx.createOscillator();const gain=audioCtx.createGain();osc.connect(gain);gain.connect(audioCtx.destination);const now=audioCtx.currentTime;if(type==='bet'){osc.type='sine';osc.frequency.setValueAtTime(520,now);osc.frequency.exponentialRampToValueAtTime(780,now+0.1);gain.gain.setValueAtTime(0.15,now);gain.gain.exponentialRampToValueAtTime(0.01,now+0.12);osc.start(now);osc.stop(now+0.12);}else if(type==='cashout'){osc.type='triangle';osc.frequency.setValueAtTime(587.33,now);osc.frequency.setValueAtTime(880,now+0.08);gain.gain.setValueAtTime(0.2,now);gain.gain.exponentialRampToValueAtTime(0.01,now+0.3);osc.start(now);osc.stop(now+0.3);}else if(type==='crash'){playBlast();}}
+function startEngine(){try{let c=getCtx();stopEngine();engineOsc=c.createOscillator();engineOsc.type='sawtooth';engineOsc.frequency.setValueAtTime(70,c.currentTime);let o2=c.createOscillator();o2.type='sawtooth';o2.frequency.setValueAtTime(75,c.currentTime);engineGain=c.createGain();engineGain.gain.setValueAtTime(0.0001,c.currentTime);engineGain.gain.exponentialRampToValueAtTime(0.10,c.currentTime+0.4);let f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=500;engineOsc.connect(f);o2.connect(f);f.connect(engineGain);engineGain.connect(c.destination);engineOsc.start();o2.start();engineOsc._o2=o2;}catch(e){}}
+function engineUp(p){if(!engineOsc)return;try{let c=getCtx(),t=c.currentTime;engineOsc.frequency.setTargetAtTime(70+p*180,t,0.1);if(engineOsc._o2)engineOsc._o2.frequency.setTargetAtTime(75+p*190,t,0.1);}catch(e){}}
+function stopEngine(){if(engineOsc){try{engineOsc.stop();if(engineOsc._o2)engineOsc._o2.stop();}catch(e){}engineOsc=null;}}
+function playBlast(){try{stopEngine();let c=getCtx();let t=c.currentTime;let wasMusic=musicOn&&musicStarted;[55,48,38].forEach((f,i)=>{let o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(f,t+i*0.02);o.frequency.exponentialRampToValueAtTime(26,t+0.9+i*0.02);g.gain.setValueAtTime(0.0001,t+i*0.02);g.gain.linearRampToValueAtTime(0.55-i*0.08,t+i*0.02+0.03);g.gain.exponentialRampToValueAtTime(0.001,t+1.1);o.connect(g);g.connect(c.destination);o.start(t+i*0.02);o.stop(t+1.2);});let len=c.sampleRate*1.4,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++){d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2);}let noise=c.createBufferSource();noise.buffer=buf;let nf=c.createBiquadFilter();nf.type='lowpass';nf.frequency.setValueAtTime(900,t);nf.frequency.exponentialRampToValueAtTime(90,t+1.3);let ng=c.createGain();ng.gain.setValueAtTime(0.65,t);ng.gain.exponentialRampToValueAtTime(0.001,t+1.4);noise.connect(nf);nf.connect(ng);ng.connect(c.destination);noise.start(t);for(let i=0;i<18;i++){let tt=t+0.05+Math.random()*0.7;let o2=c.createOscillator(),g2=c.createGain();o2.type='square';o2.frequency.setValueAtTime(1200+Math.random()*2500,tt);g2.gain.setValueAtTime(0.0001,tt);g2.gain.linearRampToValueAtTime(0.06,tt+0.005);g2.gain.exponentialRampToValueAtTime(0.001,tt+0.09);o2.connect(g2);g2.connect(c.destination);o2.start(tt);o2.stop(tt+0.12);}let o3=c.createOscillator(),g3=c.createGain();o3.type='sine';o3.frequency.setValueAtTime(70,t+0.15);o3.frequency.exponentialRampToValueAtTime(32,t+0.7);g3.gain.setValueAtTime(0.0001,t+0.15);g3.gain.linearRampToValueAtTime(0.35,t+0.18);g3.gain.exponentialRampToValueAtTime(0.001,t+0.8);o3.connect(g3);g3.connect(c.destination);o3.start(t+0.15);o3.stop(t+0.85);if(navigator.vibrate)navigator.vibrate([180,60,120]);setTimeout(()=>{if(wasMusic&&musicOn)playMusic();},1300);}catch(e){}}
+function playLaunch(){startEngine();}
+function formatPKR(num){return `${CUR} ${Number(num).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}`;}
 function updateBalanceUI(){balanceDisplay.textContent=formatPKR(balance);}
 function showWinToast(profit){winToast.textContent=`Cashed Out! +${formatPKR(profit)}`;winToast.classList.add('show');setTimeout(()=>winToast.classList.remove('show'),3000);}
 function addHistoryBadge(val){const span=document.createElement('span');span.classList.add('badge');if(val<2.0)span.classList.add('badge-low');else if(val<5.0)span.classList.add('badge-mid');else span.classList.add('badge-high');span.textContent=`${val.toFixed(2)}x`;const title=historyBar.querySelector('.history-title');title.insertAdjacentElement('afterend',span);const badges=historyBar.querySelectorAll('.badge');if(badges.length>12)badges[badges.length-1].remove();}
 function generateCrashPoint(){
   let r=Math.random();
-  if(r<0.40) return 1.00 + Math.random()*0.20; // 40% - turant 1x
-  if(r<0.65) return 1.01 + Math.random()*1.99; // 25% - 1x se 3x
-  if(r<0.85) return 3 + Math.random()*6;       // 20% - 3x se 9x
-  if(r<0.97) return 9 + Math.random()*41;      // 12% - 9x se 50x
-  return 50 + Math.random()*50;                // 3% - 50x se 100x
+  if(r<0.40) return 1.00 + Math.random()*0.20;
+  if(r<0.65) return 1.01 + Math.random()*1.99;
+  if(r<0.85) return 3 + Math.random()*6;
+  if(r<0.97) return 9 + Math.random()*41;
+  return 50 + Math.random()*50;
 }
 function getCarTailWorldPos(cx,cy,angleDeg){const rad=(angleDeg*Math.PI)/180;const sx=LOCAL_TAIL_X*CAR_SCALE;const sy=LOCAL_TAIL_Y*CAR_SCALE;const rx=sx*Math.cos(rad)-sy*Math.sin(rad);const ry=sx*Math.sin(rad)+sy*Math.cos(rad);return{x:cx+rx,y:cy+ry};}
 function drawCurve(originPos,endPos){const ctrlX=originPos.x+(endPos.x-originPos.x)*0.55;const ctrlY=originPos.y;const linePath=`M ${originPos.x.toFixed(1)} ${originPos.y.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)}, ${endPos.x.toFixed(1)} ${endPos.y.toFixed(1)}`;const areaPath=`${linePath} L ${endPos.x.toFixed(1)} 450 L ${originPos.x.toFixed(1)} 450 Z`;curveLine.setAttribute('d',linePath);curveArea.setAttribute('d',areaPath);}
@@ -233,18 +329,15 @@ function updateCashoutLabels(){
     if(s && gameState==='FLYING' && b.placed && !b.cashed){ s.textContent=formatPKR(b.amt*currentMultiplier); }
   });
 }
-function handleBet(i){let b=bets[i];if(gameState==='WAITING'&&!b.placed){let amt=parseFloat(document.getElementById('betInput'+i).value);if(isNaN(amt)||amt<=0)return alert('Enter a valid bet amount.');if(amt>balance)return alert('Insufficient PKR balance!');balance-=amt;s999_update(-Math.round(amt));b.amt=amt;b.placed=true;b.cashed=false;updateBalanceUI();playSound('bet');updateButtonUI();}else if(gameState==='FLYING'&&b.placed&&!b.cashed){executeCashout(i);}}
+function handleBet(i){let b=bets[i];if(gameState==='WAITING'&&!b.placed){let amt=parseFloat(document.getElementById('betInput'+i).value);if(isNaN(amt)||amt<=0)return alert('Enter a valid bet amount.');if(amt<LIMITS.min)return alert('Min Bet '+fmtNum(LIMITS.min)+' '+CUR);if(amt>LIMITS.max)return alert('Max Bet '+fmtNum(LIMITS.max)+' '+CUR);if(amt>balance)return alert('Insufficient '+CUR+' balance!');balance-=amt;s999_update(-Math.round(amt));b.amt=amt;b.placed=true;b.cashed=false;updateBalanceUI();playSound('bet');updateButtonUI();}else if(gameState==='FLYING'&&b.placed&&!b.cashed){executeCashout(i);}}
 function executeCashout(i){
   let b=bets[i];
   if(!b.placed||b.cashed||gameState!=='FLYING')return;
   b.cashed=true;
-  // --- 10x RULE ---
   if(currentMultiplier>10){
-    // 10x ke baad Cash Out = LOSS, Game Stop
     playSound('crash');
     statusDisplay.textContent=`AREA ${i+1} - 10x KE BAAD LOSS! 💥`;
     updateButtonUI();
-    // Dono Bet khatam to Round Stop
     if(bets.every(x=>!x.placed||x.cashed)){
       crashPoint=currentMultiplier;
       triggerCrash(performance.now());
@@ -252,6 +345,7 @@ function executeCashout(i){
     return;
   }
   let winAmount=b.amt*currentMultiplier;
+  if(winAmount>LIMITS.maxWin) winAmount=LIMITS.maxWin;
   balance+=winAmount;s999_update(Math.round(winAmount));
   updateBalanceUI();playSound('cashout');
   multiplierDisplay.classList.add('cashed');
@@ -260,14 +354,15 @@ function executeCashout(i){
 }
 refillBtn.addEventListener('click',()=>{s999_getBalance();});
 function startWaitingPhase(){gameState='WAITING';countdown=5.0;currentMultiplier=1.00;bets=[{placed:false,amt:0,cashed:false},{placed:false,amt:0,cashed:false}];lastCarX=START_X;lastCarY=START_Y;lastTilt=-18;multiplierDisplay.className='multiplier-text';multiplierDisplay.textContent='1.00x';carSprite.style.display='block';carSprite.setAttribute('opacity','1');curveLine.setAttribute('d','');curveArea.setAttribute('d','');curveLine.setAttribute('opacity','1');curveArea.setAttribute('opacity','1');carContainer.setAttribute('transform',`translate(${START_X}, ${START_Y}) scale(${CAR_SCALE}) rotate(0)`);updateButtonUI();}
-function startFlyingPhase(timestamp){gameState='FLYING';flightStartTime=timestamp;crashPoint=generateCrashPoint();statusDisplay.textContent='FLYING HIGH — CASHOUT BEFORE IT FLEW AWAY!';updateButtonUI();}
+function startFlyingPhase(timestamp){gameState='FLYING';flightStartTime=timestamp;crashPoint=generateCrashPoint();statusDisplay.textContent='FLYING HIGH — CASHOUT BEFORE IT FLEW AWAY!';playLaunch();updateButtonUI();}
 function triggerCrash(timestamp){gameState='CRASHED';crashStartTime=timestamp||performance.now();crashStartX=lastCarX;crashStartY=lastCarY;crashStartTilt=-24;crashOriginPos=getCarTailWorldPos(START_X,START_Y,-18);currentMultiplier=crashPoint;playSound('crash');multiplierDisplay.textContent=`${crashPoint.toFixed(2)}x`;multiplierDisplay.classList.remove('cashed');multiplierDisplay.classList.add('crashed');statusDisplay.textContent='ROUND ENDED — CAR SPED AWAY!';addHistoryBadge(crashPoint);updateButtonUI();setTimeout(startWaitingPhase,2500);}
-function updateFlightVisuals(elapsedSeconds){const progress=Math.min(elapsedSeconds/22,1);const targetX=START_X+progress*470;const targetY=START_Y-Math.pow(progress,1.35)*245;const hoverY=progress>=1?Math.sin(elapsedSeconds*4)*8:0;const finalY=targetY+hoverY;const tiltAngle=-18*(1-progress*0.65);lastCarX=targetX;lastCarY=finalY;lastTilt=tiltAngle;carContainer.setAttribute('transform',`translate(${targetX.toFixed(1)}, ${finalY.toFixed(1)}) scale(${CAR_SCALE}) rotate(${tiltAngle.toFixed(1)})`);const originPos=getCarTailWorldPos(START_X,START_Y,-18);const currentTailPos=getCarTailWorldPos(targetX,finalY,tiltAngle);drawCurve(originPos,currentTailPos);const speed=120+currentMultiplier*45;cityOffset=(cityOffset+speed*0.016)%400;cityGroup.setAttribute('transform',`translate(-${cityOffset.toFixed(1)}, 0)`);}
+function updateFlightVisuals(elapsedSeconds){const progress=Math.min(elapsedSeconds/22,1);const targetX=START_X+progress*470;const targetY=START_Y-Math.pow(progress,1.35)*245;const hoverY=progress>=1?Math.sin(elapsedSeconds*4)*8:0;const finalY=targetY+hoverY;const tiltAngle=-18*(1-progress*0.65);lastCarX=targetX;lastCarY=finalY;lastTilt=tiltAngle;carContainer.setAttribute('transform',`translate(${targetX.toFixed(1)}, ${finalY.toFixed(1)}) scale(${CAR_SCALE}) rotate(${tiltAngle.toFixed(1)})`);const originPos=getCarTailWorldPos(START_X,START_Y,-18);const currentTailPos=getCarTailWorldPos(targetX,finalY,tiltAngle);drawCurve(originPos,currentTailPos);const speed=120+currentMultiplier*45;cityOffset=(cityOffset+speed*0.016)%400;cityGroup.setAttribute('transform',`translate(-${cityOffset.toFixed(1)}, 0)`);engineUp(Math.min(1,elapsedSeconds/6.5));}
 function updateSpeedAwayVisuals(now){const t=Math.min((now-crashStartTime)/420,1);const easeIn=t*t*t;const nextX=crashStartX+easeIn*780;const nextY=crashStartY-easeIn*360;carContainer.setAttribute('transform',`translate(${nextX.toFixed(1)}, ${nextY.toFixed(1)}) scale(${CAR_SCALE}) rotate(${crashStartTilt})`);carSprite.setAttribute('opacity',String(Math.max(0,1-t*1.15)));const tailPos=getCarTailWorldPos(nextX,nextY,crashStartTilt);drawCurve(crashOriginPos,tailPos);const fade=Math.max(0,1-t*1.25);curveLine.setAttribute('opacity',String(fade));curveArea.setAttribute('opacity',String(fade));cityOffset=(cityOffset+18)%400;cityGroup.setAttribute('transform',`translate(-${cityOffset.toFixed(1)}, 0)`);}
 function gameLoop(timestamp){if(!lastTimestamp)lastTimestamp=timestamp;const dt=(timestamp-lastTimestamp)/1000;lastTimestamp=timestamp;if(gameState==='WAITING'){countdown-=dt;if(countdown<=0){startFlyingPhase(timestamp);}else{statusDisplay.textContent=`TAKEOFF IN ${countdown.toFixed(1)}s`;}}else if(gameState==='FLYING'){const elapsed=(timestamp-flightStartTime)/1000;currentMultiplier=Math.pow(Math.E,0.16*elapsed);bets.forEach((b,i)=>{let autoOn=document.getElementById('autoCheck'+i).checked;let autoX=parseFloat(document.getElementById('autoInput'+i).value)||2;if(b.placed&&!b.cashed&&autoOn&&currentMultiplier>=autoX){executeCashout(i);}});if(currentMultiplier>=crashPoint){triggerCrash(timestamp);}else{multiplierDisplay.textContent=`${currentMultiplier.toFixed(2)}x`;updateFlightVisuals(elapsed);updateCashoutLabels();}}else if(gameState==='CRASHED'){updateSpeedAwayVisuals(timestamp);}requestAnimationFrame(gameLoop);}
+applyCur();
 updateBalanceUI();
 startWaitingPhase();
 requestAnimationFrame(gameLoop);
 </script>
 </body>
-</html>
+        </html>
